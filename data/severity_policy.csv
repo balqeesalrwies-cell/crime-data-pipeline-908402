@@ -1,4 +1,16 @@
-severity_flag,priority_level,sla_hours
-HIGH,1,24
-MEDIUM,2,72
-LOW,3,168
+.withColumn(
+            "severity_flag",
+            F.when(
+                F.lower(F.col("crime_type")).rlike(
+                    "homicide|rape|kidnapping|shoot|assault with deadly|aggravated assault|arson|weapon|manslaughter|sexual assault|lewd"
+                ),
+                F.lit("HIGH"),
+            )
+            .when(
+                F.lower(F.col("crime_type")).rlike(
+                    "robbery|burglary|battery|theft from motor|stolen vehicle|extortion|threat|intimate partner"
+                ),
+                F.lit("MEDIUM"),
+            )
+            .otherwise(F.lit("LOW")),
+        )
