@@ -25,12 +25,13 @@ def main():
         crime_df
         .withColumnRenamed("DR_NO", "crime_id")
         .withColumnRenamed("DATE OCC", "crime_date_raw")
+        .withColumnRenamed("TIME OCC", "time_occ_raw")
         .withColumnRenamed("AREA", "area_code")
         .withColumnRenamed("AREA NAME", "city")
         .withColumnRenamed("Crm Cd Desc", "crime_type")
         .withColumnRenamed("LAT", "latitude")
         .withColumnRenamed("LON", "longitude")
-        .withColumnRenamed("Vict Age", "victims_count")
+        .withColumnRenamed("Vict Age", "victim_age")
     )
 
     df = df.join(
@@ -53,9 +54,17 @@ def main():
                 F.to_date(F.col("crime_date_raw"), "yyyy-MM-dd"),
             ),
         )
+        .withColumn(
+            "TIME_OCC",
+            F.lpad(F.regexp_replace(F.trim(F.col("time_occ_raw").cast("string")), r"\.0$", ""), 4, "0"),
+        )
+        .withColumn(
+            "occ_hour",
+            F.when(F.col("TIME_OCC").rlike(r"^\d{4}$"), F.substring("TIME_OCC", 1, 2).cast("int")),
+        )
         .withColumn("latitude", F.col("latitude").cast("double"))
         .withColumn("longitude", F.col("longitude").cast("double"))
-        .withColumn("victims_count", F.col("victims_count").cast("int"))
+        .withColumn("victim_age", F.col("victim_age").cast("int"))
     )
 
     win_id = Window.partitionBy("crime_id")
@@ -87,7 +96,7 @@ def main():
                         ).otherwise(F.lit("")),
                         F.when(F.col("full_dup_count") > 1, F.lit("R6_DUPLICATE_RECORD")).otherwise(F.lit("")),
                         F.when((F.col("crime_date") < F.lit("2020-01-01")) | (F.col("crime_date") > F.current_date()), F.lit("R7_DATE_OUT_OF_RANGE")).otherwise(F.lit("")),
-                        F.when(F.col("victims_count").isNull() | (F.col("victims_count") < 0), F.lit("R8_NEGATIVE_VICTIMS")).otherwise(F.lit("")),
+                        F.when(F.col("victim_age").isNull() | (F.col("victim_age") < 0) | (F.col("victim_age") > 120), F.lit("R8_INVALID_VICTIM_AGE")).otherwise(F.lit("")),
                     )
                 ),
                 r"\s*\|\s*",
@@ -115,20 +124,22 @@ def main():
         .withColumn("year_month", F.date_format("crime_date", "yyyy-MM"))
         .withColumn(
             "severity_flag",
-            F.when(F.col("victims_count") >= 50, F.lit("HIGH"))
-            .when(F.col("victims_count") >= 18, F.lit("MEDIUM"))
+            F.when(F.lower(F.col("crime_type")).rlike("homicide|rape|kidnapping|shoot|assault with deadly"), F.lit("HIGH"))
+            .when(F.lower(F.col("crime_type")).rlike("robbery|burglary|battery|theft from motor"), F.lit("MEDIUM"))
             .otherwise(F.lit("LOW")),
         )
         .join(policy_df, on="severity_flag", how="left")
         .select(
             "crime_id",
             "crime_date",
+            "TIME_OCC",
+            "occ_hour",
             "city",
             "region_name",
             "crime_type",
             "latitude",
             "longitude",
-            "victims_count",
+            "victim_age",
             "year_month",
             "severity_flag",
             "priority_level",
