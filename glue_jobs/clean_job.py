@@ -124,8 +124,18 @@ def main():
         .withColumn("year_month", F.date_format("crime_date", "yyyy-MM"))
         .withColumn(
             "severity_flag",
-            F.when(F.lower(F.col("crime_type")).rlike("homicide|rape|kidnapping|shoot|assault with deadly"), F.lit("HIGH"))
-            .when(F.lower(F.col("crime_type")).rlike("robbery|burglary|battery|theft from motor"), F.lit("MEDIUM"))
+            F.when(
+                F.lower(F.col("crime_type")).rlike(
+                    "homicide|rape|kidnapping|shoot|assault with deadly|aggravated assault|arson|weapon|manslaughter|sexual assault|lewd"
+                ),
+                F.lit("HIGH"),
+            )
+            .when(
+                F.lower(F.col("crime_type")).rlike(
+                    "robbery|burglary|battery|theft from motor|stolen vehicle|extortion|threat|intimate partner"
+                ),
+                F.lit("MEDIUM"),
+            )
             .otherwise(F.lit("LOW")),
         )
         .join(policy_df, on="severity_flag", how="left")
@@ -160,5 +170,7 @@ def main():
     spark.stop()
 
 
+if __name__ == "__main__":
+    main()
 if __name__ == "__main__":
     main()
