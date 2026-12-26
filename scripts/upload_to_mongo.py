@@ -1,34 +1,37 @@
 from pymongo import MongoClient
 import pandas as pd
-import datetime
 
-# رابط MongoDB
-import os
-MONGO_URI = os.environ["MONGO_URI"]
+# ==========================
+# MongoDB Connection
+# ==========================
 
-# الاتصال
+MONGO_URI = "mongodb+srv://sondoss2244_db_user:qBOSvi92BgeteztJ@cluster0.ggcpoxf.mongodb.net/?compressors=zlib"
+
 client = MongoClient(MONGO_URI)
 
-# قاعدة البيانات
 db = client["CrimeAnalysisDB"]
-
-# Collection
 collection = db["crime_reports"]
 
-# قراءة الملف
+# حذف البيانات القديمة حتى لا تتكرر
+collection.delete_many({})
+
+# ==========================
+# Read Dataset
+# ==========================
+
 df = pd.read_parquet("data/crime_clean.parquet")
 
-# تحويل عمود crime_date فقط إذا كان من نوع datetime.date
-df["crime_date"] = df["crime_date"].apply(
-    lambda x: datetime.datetime.combine(x, datetime.time.min)
-    if isinstance(x, datetime.date) and not isinstance(x, datetime.datetime)
-    else x
-)
+# تحويل crime_date إلى datetime
+df["crime_date"] = pd.to_datetime(df["crime_date"])
+
+# إذا كان year_month موجودًا نحوله إلى نص
+if "year_month" in df.columns:
+    df["year_month"] = df["year_month"].astype(str)
 
 # تحويل البيانات إلى Dictionary
 records = df.to_dict(orient="records")
 
-# رفع البيانات
+# رفع البيانات إلى MongoDB
 collection.insert_many(records)
 
-print("✅ Data uploaded successfully!")
+print(f"✅ Successfully uploaded {len(records)} records to MongoDB.")

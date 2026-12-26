@@ -4,13 +4,11 @@ from pymongo import MongoClient
 # MongoDB Connection
 # ==========================
 
-import os
-MONGO_URI = os.environ["MONGO_URI"]
+MONGO_URI = "mongodb+srv://sondoss2244_db_user:qBOSvi92BgeteztJ@cluster0.ggcpoxf.mongodb.net/?compressors=zlib"
 
 client = MongoClient(MONGO_URI)
 
 db = client["CrimeAnalysisDB"]
-
 collection = db["crime_reports"]
 
 
@@ -29,9 +27,7 @@ def crimes_by_city():
             }
         },
         {
-            "$sort": {
-                "Total Crimes": -1
-            }
+            "$sort": {"Total Crimes": -1}
         }
     ]
 
@@ -54,9 +50,7 @@ def crimes_by_type():
             }
         },
         {
-            "$sort": {
-                "Total Crimes": -1
-            }
+            "$sort": {"Total Crimes": -1}
         }
     ]
 
@@ -79,9 +73,7 @@ def crimes_by_region():
             }
         },
         {
-            "$sort": {
-                "Total Crimes": -1
-            }
+            "$sort": {"Total Crimes": -1}
         }
     ]
 
@@ -104,9 +96,7 @@ def crimes_by_severity():
             }
         },
         {
-            "$sort": {
-                "Total Crimes": -1
-            }
+            "$sort": {"Total Crimes": -1}
         }
     ]
 
@@ -129,9 +119,7 @@ def top_10_cities():
             }
         },
         {
-            "$sort": {
-                "Total Crimes": -1
-            }
+            "$sort": {"Total Crimes": -1}
         },
         {
             "$limit": 10
@@ -157,9 +145,7 @@ def crimes_by_month():
             }
         },
         {
-            "$sort": {
-                "_id": 1
-            }
+            "$sort": {"_id": 1}
         }
     ]
 
@@ -169,15 +155,20 @@ def crimes_by_month():
 
 # ==========================
 # Query 7: Average Victim Age by Severity
-# (age 0 means unknown, so it is excluded)
 # ==========================
 
 def average_victim_age():
     print("\n========== Average Victim Age by Severity ==========\n")
 
     pipeline = [
-        {"$match": {"victim_age": {"$gt": 0}}},
-        {"$group": {"_id": "$severity_flag", "Average Victim Age": {"$avg": "$victim_age"}}}
+        {
+            "$group": {
+                "_id": "$severity_flag",
+                "Average Victim Age": {
+                    "$avg": "$victim_age"
+                }
+            }
+        }
     ]
 
     for row in collection.aggregate(pipeline):
@@ -185,7 +176,7 @@ def average_victim_age():
 
 
 # ==========================
-# Query 8: Crimes by Priority Level
+# Query 8: Crimes by Priority
 # ==========================
 
 def crimes_by_priority():
@@ -199,9 +190,7 @@ def crimes_by_priority():
             }
         },
         {
-            "$sort": {
-                "Total Crimes": -1
-            }
+            "$sort": {"Total Crimes": -1}
         }
     ]
 
@@ -210,15 +199,22 @@ def crimes_by_priority():
 
 
 # ==========================
-# Query 9: Crimes by Hour
+# Query 9: Crimes by Hour (NEW)
 # ==========================
 
 def crimes_by_hour():
     print("\n========== Crimes by Hour ==========\n")
 
     pipeline = [
-        {"$group": {"_id": "$occ_hour", "Total Crimes": {"$sum": 1}}},
-        {"$sort": {"_id": 1}}
+        {
+            "$group": {
+                "_id": "$occ_hour",
+                "Total Crimes": {"$sum": 1}
+            }
+        },
+        {
+            "$sort": {"_id": 1}
+        }
     ]
 
     for row in collection.aggregate(pipeline):

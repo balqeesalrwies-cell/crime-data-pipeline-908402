@@ -6,20 +6,18 @@ import os
 # MongoDB Connection
 # ==============================
 
-import os
-MONGO_URI = os.environ["MONGO_URI"]
+MONGO_URI = "mongodb+srv://sondoss2244_db_user:qBOSvi92BgeteztJ@cluster0.ggcpoxf.mongodb.net/?compressors=zlib"
 
 client = MongoClient(MONGO_URI)
 
 db = client["CrimeAnalysisDB"]
 collection = db["crime_reports"]
 
-# إنشاء مجلد لحفظ النتائج
+# إنشاء مجلد النتائج
 os.makedirs("results", exist_ok=True)
 
 
-def export_query(name, pipeline, id_name):
-    """Run aggregation and save results to CSV"""
+def export_query(filename, pipeline, id_name):
     results = list(collection.aggregate(pipeline))
 
     df = pd.DataFrame(results)
@@ -27,15 +25,14 @@ def export_query(name, pipeline, id_name):
     if "_id" in df.columns:
         df.rename(columns={"_id": id_name}, inplace=True)
 
-    file_path = f"results/{name}.csv"
-    df.to_csv(file_path, index=False)
+    df.to_csv(f"results/{filename}.csv", index=False)
 
-    print(f"✅ {name}.csv saved successfully")
+    print(f"✅ {filename}.csv created")
 
 
-# ===========================================
-# 1. Crimes by City
-# ===========================================
+# =====================================
+# Crimes by City
+# =====================================
 
 export_query(
     "crimes_by_city",
@@ -46,9 +43,9 @@ export_query(
     "City"
 )
 
-# ===========================================
-# 2. Crimes by Type
-# ===========================================
+# =====================================
+# Crimes by Type
+# =====================================
 
 export_query(
     "crimes_by_type",
@@ -59,9 +56,9 @@ export_query(
     "Crime Type"
 )
 
-# ===========================================
-# 3. Crimes by Region
-# ===========================================
+# =====================================
+# Crimes by Region
+# =====================================
 
 export_query(
     "crimes_by_region",
@@ -72,9 +69,9 @@ export_query(
     "Region"
 )
 
-# ===========================================
-# 4. Crimes by Severity
-# ===========================================
+# =====================================
+# Crimes by Severity
+# =====================================
 
 export_query(
     "crimes_by_severity",
@@ -85,9 +82,9 @@ export_query(
     "Severity"
 )
 
-# ===========================================
-# 5. Crimes by Month
-# ===========================================
+# =====================================
+# Crimes by Month
+# =====================================
 
 export_query(
     "crimes_by_month",
@@ -98,9 +95,9 @@ export_query(
     "Month"
 )
 
-# ===========================================
-# 6. Top 10 Cities
-# ===========================================
+# =====================================
+# Top 10 Cities
+# =====================================
 
 export_query(
     "top_10_cities",
@@ -112,22 +109,28 @@ export_query(
     "City"
 )
 
-# ===========================================
-# 7. Average Victim Age by Severity (0 = unknown)
-# ===========================================
+# =====================================
+# Average Victim Age
+# =====================================
 
 export_query(
-    "average_victim_age_by_severity",
+    "average_victim_age",
     [
-        {"$match": {"victim_age": {"$gt": 0}}},
-        {"$group": {"_id": "$severity_flag", "Average Victim Age": {"$avg": "$victim_age"}}}
+        {
+            "$group": {
+                "_id": "$severity_flag",
+                "Average Victim Age": {
+                    "$avg": "$victim_age"
+                }
+            }
+        }
     ],
     "Severity"
 )
 
-# ===========================================
-# 8. Crimes by Priority
-# ===========================================
+# =====================================
+# Crimes by Priority
+# =====================================
 
 export_query(
     "crimes_by_priority",
@@ -135,27 +138,42 @@ export_query(
         {
             "$group": {
                 "_id": "$priority_level",
-                "Total Crimes": {"$sum": 1}
+                "Total Crimes": {
+                    "$sum": 1
+                }
             }
         },
         {
-            "$sort": {"Total Crimes": -1}
+            "$sort": {
+                "Total Crimes": -1
+            }
         }
     ],
     "Priority"
 )
 
-# ===========================================
-# 9. Crimes by Hour
-# ===========================================
+# =====================================
+# Crimes by Hour
+# =====================================
 
 export_query(
     "crimes_by_hour",
     [
-        {"$group": {"_id": "$occ_hour", "Total Crimes": {"$sum": 1}}},
-        {"$sort": {"_id": 1}}
+        {
+            "$group": {
+                "_id": "$occ_hour",
+                "Total Crimes": {
+                    "$sum": 1
+                }
+            }
+        },
+        {
+            "$sort": {
+                "_id": 1
+            }
+        }
     ],
     "Hour"
 )
 
-print("\n🎉 All CSV files have been created successfully!")
+print("\n🎉 All CSV files exported successfully!")
