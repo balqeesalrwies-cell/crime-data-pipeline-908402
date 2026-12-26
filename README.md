@@ -1,7 +1,7 @@
 # Crime Analysis and Data Pipeline using Python, MongoDB, and Power BI
 
 ## Overview
-This project takes an open crime dataset for Los Angeles (LAPD), cleans it with Python, stores it in MongoDB Atlas, analyzes it with aggregation pipelines, and presents the results in a Power BI dashboard.
+This project takes an open crime dataset for Los Angeles (LAPD), cleans it with PySpark (run on Google Colab), stores it in MongoDB Atlas, analyzes it with aggregation pipelines, and presents the results in a Power BI dashboard.
 
 **Pipeline:** Raw data → Cleaning → MongoDB Atlas → Aggregation → Power BI
 
@@ -26,8 +26,10 @@ This project takes an open crime dataset for Los Angeles (LAPD), cleans it with 
 ```
 CrimeAnalysisProject/
 ├── dashboard/   Power BI file (.pbix)
-├── data/        Clean data (not uploaded to GitHub)
-├── results/     Query results (CSV)
+├── data/        Lookup files (area_lookup.json, severity_policy.csv)
+├── docs/        Data sources, quality rules and screenshots
+├── glue_jobs/   PySpark cleaning job (clean_job.py)
+├── results/     Query results, created when the scripts run
 ├── scripts/     Upload, query and export scripts
 └── README.md
 ```
@@ -42,12 +44,15 @@ CrimeAnalysisProject/
    $env:MONGO_URI="your_connection_string"
    ```
    The scripts must read it with `os.environ["MONGO_URI"]`.
-3. Upload the data, then run the queries:
+3. Put the cleaned `crime_clean.parquet` in `data/`, upload it, then run the queries:
    ```bash
    python scripts/upload_to_mongo.py
    python scripts/export_all_queries.py
    ```
 4. Open the `.pbix` file in Power BI Desktop and update the data source path.
+
+## Data Quality
+The cleaning job applies 8 quality rules. Details are in `docs/data_sources_and_rules.md`.
 
 ## Dashboard
 - **Page 1, Overview:** total crimes, number of areas, number of crime types, and a crime map.
