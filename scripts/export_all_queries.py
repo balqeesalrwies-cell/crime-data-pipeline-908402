@@ -113,18 +113,14 @@ export_query(
 )
 
 # ===========================================
-# 7. Average Victims by Severity
+# 7. Average Victim Age by Severity (0 = unknown)
 # ===========================================
 
 export_query(
-    "average_victims_by_severity",
+    "average_victim_age_by_severity",
     [
-        {
-            "$group": {
-                "_id": "$severity_flag",
-                "Average Victims": {"$avg": "$victims_count"}
-            }
-        }
+        {"$match": {"victim_age": {"$gt": 0}}},
+        {"$group": {"_id": "$severity_flag", "Average Victim Age": {"$avg": "$victim_age"}}}
     ],
     "Severity"
 )
@@ -147,6 +143,19 @@ export_query(
         }
     ],
     "Priority"
+)
+
+# ===========================================
+# 9. Crimes by Hour
+# ===========================================
+
+export_query(
+    "crimes_by_hour",
+    [
+        {"$group": {"_id": "$occ_hour", "Total Crimes": {"$sum": 1}}},
+        {"$sort": {"_id": 1}}
+    ],
+    "Hour"
 )
 
 print("\n🎉 All CSV files have been created successfully!")

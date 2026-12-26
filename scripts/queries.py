@@ -168,21 +168,16 @@ def crimes_by_month():
 
 
 # ==========================
-# Query 7: Average Victims by Severity
+# Query 7: Average Victim Age by Severity
+# (age 0 means unknown, so it is excluded)
 # ==========================
 
-def average_victims():
-    print("\n========== Average Victims by Severity ==========\n")
+def average_victim_age():
+    print("\n========== Average Victim Age by Severity ==========\n")
 
     pipeline = [
-        {
-            "$group": {
-                "_id": "$severity_flag",
-                "Average Victims": {
-                    "$avg": "$victims_count"
-                }
-            }
-        }
+        {"$match": {"victim_age": {"$gt": 0}}},
+        {"$group": {"_id": "$severity_flag", "Average Victim Age": {"$avg": "$victim_age"}}}
     ]
 
     for row in collection.aggregate(pipeline):
@@ -215,6 +210,22 @@ def crimes_by_priority():
 
 
 # ==========================
+# Query 9: Crimes by Hour
+# ==========================
+
+def crimes_by_hour():
+    print("\n========== Crimes by Hour ==========\n")
+
+    pipeline = [
+        {"$group": {"_id": "$occ_hour", "Total Crimes": {"$sum": 1}}},
+        {"$sort": {"_id": 1}}
+    ]
+
+    for row in collection.aggregate(pipeline):
+        print(row)
+
+
+# ==========================
 # Run All Queries
 # ==========================
 
@@ -224,5 +235,6 @@ crimes_by_region()
 crimes_by_severity()
 top_10_cities()
 crimes_by_month()
-average_victims()
+average_victim_age()
 crimes_by_priority()
+crimes_by_hour()
