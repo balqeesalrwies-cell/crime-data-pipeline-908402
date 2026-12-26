@@ -1,0 +1,23 @@
+[
+  {"area_code": 1, "area_name": "Central", "region": "Downtown"},
+  {"area_code": 2, "area_name": "Rampart", "region": "Central LA"},
+  {"area_code": 3, "area_name": "Southwest", "region": "South LA"},
+  {"area_code": 4, "area_name": "Hollenbeck", "region": "East LA"},
+  {"area_code": 5, "area_name": "Harbor", "region": "Harbor"},
+  {"area_code": 6, "area_name": "Hollywood", "region": "Central LA"},
+  {"area_code": 7, "area_name": "Wilshire", "region": "Central LA"},
+  {"area_code": 8, "area_name": "West LA", "region": "Westside"},
+  {"area_code": 9, "area_name": "Van Nuys", "region": "Valley"},
+  {"area_code": 10, "area_name": "West Valley", "region": "Valley"},
+  {"area_code": 11, "area_name": "Northeast", "region": "Northeast LA"},
+  {"area_code": 12, "area_name": "77th Street", "region": "South LA"},
+  {"area_code": 13, "area_name": "Newton", "region": "South LA"},
+  {"area_code": 14, "area_name": "Pacific", "region": "Westside"},
+  {"area_code": 15, "area_name": "N Hollywood", "region": "Valley"},
+  {"area_code": 16, "area_name": "Foothill", "region": "Valley"},
+  {"area_code": 17, "area_name": "Devonshire", "region": "Valley"},
+  {"area_code": 18, "area_name": "Southeast", "region": "South LA"},
+  {"area_code": 19, "area_name": "Mission", "region": "Valley"},
+  {"area_code": 20, "area_name": "Olympic", "region": "Central LA"},
+  {"area_code": 21, "area_name": "Topanga", "region": "Valley"}
+]
